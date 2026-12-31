@@ -50,6 +50,9 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:40}
 #bar{position:sticky;bottom:0;z-index:25;text-align:center;padding:8px;background:#100b1df2}
 #toast{position:fixed;left:16px;right:16px;bottom:70px;z-index:45;text-align:center;pointer-events:none}
 #toast:not(:empty){background:#100b1d;border:1px solid var(--p);border-radius:10px;padding:10px}
+  #ny{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:35;background:#100b1de6;border:1px solid #facc15;border-radius:30px;padding:8px 18px;font-family:'Chakra Petch',system-ui,sans-serif;color:#fff;white-space:nowrap;box-shadow:0 0 18px #facc1566}
+#ny b{color:#facc15}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 </style>
 </head>
 <body>
@@ -61,7 +64,8 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:40}
 <div id="bar" hidden><button onclick="publish()">Publish changes</button></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
-
+<div id="ny"></div>
+<canvas id="fw"></canvas>
 <script id="db" type="application/json">{"s":{"title":"GOPU HACKS","logo":"GOPU HACKS","tagline":"Apps, Scripts & Hacks","heroTitle":"Welcome to GOPU HACKS","heroText":"Discover apps, scripts, coding tools and gaming utilities developed and shared by GOPU HACKS.","about":"GOPU HACKS is where I share the apps and scripts I build.","mission":"Useful tools, shared in one place.","skills":"App development, scripting and coding tools.","contact":"Questions or feedback? Reach me on Discord.","discord":"","footer":"GOPU HACKS","disclaimer":"Download and use at your own risk.","accent":"#8b5cf6","snow":true,"intro":true,"hide":[]},"cats":[{"id":"android","name":"Android Apps","icon":"📱","desc":"Apps for Android phones","color":"#8b5cf6","page":"none"},{"id":"gaming","name":"Gaming Tools","icon":"🎮","desc":"Helpers for gamers","color":"#22d3ee","page":"tools"},{"id":"mods","name":"Game Mods & Hacks","icon":"🕹️","desc":"Mods and tweaks","color":"#a855f7","page":"mods"},{"id":"lua","name":"Lua Scripts","icon":"📜","desc":"Downloadable scripts","color":"#8b5cf6","page":"tools"},{"id":"code","name":"Coding Tools","icon":"💻","desc":"Tools for developers","color":"#22d3ee","page":"tools"},{"id":"utility","name":"Utility Apps","icon":"🧰","desc":"Everyday utilities","color":"#8b5cf6","page":"tools"}],"apps":[{"id":"myb9vapk","cats":["android","utility"],"badges":["NEW","UPDATED","POPULAR","BETA","VERIFIED"],"platform":"Android","released":"2026-12-31","date":"2026-12-31","color":"#8b5cf6","page":"tools","name":"Spotify Premium ","icon":"files/myb9za88-Spotify_FTR_Header.png","short":"🎵 Spotify Premium – Enjoy uninterrupted music with ad-free listening, unlimited skips, offline downloads, and high-quality audio. Experience music without limits! 🎧✨","desc":"🎵 Spotify Premium brings you an ultimate music experience with ad-free listening, unlimited skips, offline downloads, high-quality audio, full playback control, personalised playlists, and access to millions of songs, albums, and podcasts. Whether you're gaming, studying, travelling, working out, or relaxing, enjoy your favourite music anytime, anywhere, without interruptions. Discover new tracks, create your perfect playlists, and enjoy every beat with Spotify Premium! 🎧💚 Powered by GOPU HACKS 🚀","version":"Primum SR MODS","size":"83.5MB","updated":"2026-12-20","url":"https://drive.google.com/file/d/17-qOLGa_Tu6dQ-KyZcNU-7uenabnnT7Z/view?usp=drivesdk","shots":"files/myba3opn-Screenshot_20261231_133448.jpg","features":"🎵 Ad-Free Music Listening\n⏭️ Unlimited Skips\n📥 Offline Music Downloads\n🎧 High-Quality Audio\n🎶 Millions of Songs\n❤️ Personalised Playlists\n🔀 Full Playback Control\n📱 Multi-Device Support\n🎼 On-Demand Music Playback\n🔥 Discover New Music\n🚫 No Audio Ad Interruptions\n💚 Premium Listening Experience","changelog":"","compat":"Sign in with writing gmail id or number not by shortcut or password manager ","featured":true,"published":true}],"ups":[{"id":"u1","title":"GOPU HACKS is live","text":"The new site is up.","date":"2026-12-31","isNew":true}]}</script>
 
 <script>
@@ -191,6 +195,62 @@ if(db.s.snow&&!still)dots.forEach((d,i)=>{const snow=i<55;d.y=(d.y+(snow?d.v:-d.
 requestAnimationFrame(draw)})(0);
 
 onhashchange=route;route();
+
+(function(){
+  const target = new Date('2027-01-01T00:00:00');
+  const box = document.getElementById('ny');
+  const cv = document.getElementById('fw'), g = cv.getContext('2d');
+  let parts = [], shots = 0, running = false;
+
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+
+  function tick(){
+    const d = target - new Date();
+    if (d <= 0) { box.innerHTML = '<b>Happy New Year 2027!</b>'; return; }
+    const s = Math.floor(d / 1000);
+    const D = Math.floor(s / 86400), H = Math.floor(s % 86400 / 3600),
+          M = Math.floor(s % 3600 / 60), S = s % 60;
+    box.innerHTML = 'New Year in <b>' + D + 'd ' + H + 'h ' + M + 'm ' + S + 's</b>';
+  }
+  tick(); setInterval(tick, 1000);
+
+  function burst(){
+    const x = Math.random() * cv.width, y = Math.random() * cv.height * 0.6 + 40;
+    const c = ['#a855f7','#8b5cf6','#22d3ee','#facc15','#ffffff'][Math.random() * 5 | 0];
+    for (let i = 0; i < 60; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * 5 + 2;
+      parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 80 + Math.random() * 30, c});
+    }
+  }
+
+  function loop(){
+    g.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life--;
+      g.globalAlpha = Math.max(p.life / 100, 0);
+      g.fillStyle = p.c;
+      g.beginPath(); g.arc(p.x, p.y, 2, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    if (parts.length || shots > 0) requestAnimationFrame(loop);
+    else running = false;
+  }
+
+  function show(){
+    shots = 20;
+    const t = setInterval(() => {
+      burst();
+      if (--shots <= 0) clearInterval(t);
+    }, 500);
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  }
+
+  const now = Date.now(), start = target.getTime();
+  if (now >= start && now < start + 86400000) show();
+  else if (now < start) setTimeout(show, start - now);
+})();
 </script>
 </body>
 </html>
