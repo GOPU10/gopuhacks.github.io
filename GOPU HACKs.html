@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOPU HACKS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--p:#8b5cf6;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background-color:#080610;background-image:radial-gradient(70% 45% at 50% 0,#6d28d955,transparent),linear-gradient(#8b5cf612 1px,transparent 1px),linear-gradient(90deg,#8b5cf612 1px,transparent 1px);background-size:100% 100%,40px 40px,40px 40px;color:#fff;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,.logo,button,.btn{font-family:'Chakra Petch',system-ui,sans-serif}
+a{color:#22d3ee;text-decoration:none}
+p{margin:8px 0}h2,h3{margin:12px 0 8px}ul{padding-left:20px}
+nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:#100b1de6;backdrop-filter:blur(12px);border-bottom:1px solid #8b5cf655}
+.logo{font-size:1.3rem;font-weight:700;color:#fff;margin-right:auto;text-shadow:0 0 12px var(--p)}
+#menu{display:flex;flex-wrap:wrap;gap:14px}
+#menu a{color:#a1a1aa;padding:6px 0;border-bottom:2px solid transparent}
+#menu a.on{color:#fff;border-color:var(--p)}
+#burger{display:none}
+@media(max-width:860px){#burger{display:block}#menu{display:none;width:100%;flex-direction:column}#menu.open{display:flex;animation:in .3s}}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+main,footer{max-width:1100px;margin:auto;padding:24px 16px}
+section{margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0}
+.row>*{flex:0 0 min(280px,85%);scroll-snap-align:start}
+.card{display:block;background:#ffffff0a;border:1px solid #8b5cf644;border-radius:16px;padding:16px;margin:8px 0;backdrop-filter:blur(10px);color:#fff;transition:.25s}
+.card:hover{box-shadow:0 0 24px #8b5cf655}
+.card[hidden]{display:none}
+button,.btn{display:inline-block;background:linear-gradient(135deg,var(--p),#a855f7);color:#fff;border:1px solid #8b5cf666;border-radius:10px;padding:10px 16px;margin:4px 2px;font-weight:700;font-size:.95rem;cursor:pointer}
+button.alt{background:#ffffff12}
+.ico{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:14px;background:#8b5cf633;font-size:1.6rem;overflow:hidden}
+.ico img{position:absolute;width:100%;height:100%;object-fit:cover}
+.muted{color:#a1a1aa}.pre{white-space:pre-line}
+.tag{display:inline-block;font-size:.75rem;color:#22d3ee;border:1px solid #22d3ee88;border-radius:20px;padding:0 8px;margin-right:4px}
+input,select,textarea{width:100%;background:#100b1d;color:#fff;border:1px solid #8b5cf655;border-radius:8px;padding:10px;font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+label{display:block;margin:10px 0;color:#a1a1aa}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:clamp(2.2rem,9vw,4.5rem);line-height:1.1;text-shadow:0 0 30px var(--p)}
+figure img{width:100%;border-radius:12px}
+footer{border-top:1px solid #8b5cf655}footer a{display:inline-block;margin-right:14px}
+dialog{margin:auto;width:min(92vw,380px);background:#100b1d;color:#fff;border:1px solid var(--p);border-radius:18px;padding:22px}
+dialog::backdrop{background:#000b}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:40}
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#080610;perspective:600px;text-align:center;transition:opacity .6s}
+#intro h1{font-size:clamp(2.6rem,12vw,6rem);animation:rise 2.6s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 1px #7c3aed,0 2px #6d28d9,0 3px #5b21b6,0 5px #4c1d95,0 0 45px #a855f7}
+@keyframes rise{from{opacity:0;transform:rotateX(85deg) translateZ(-500px)}}
+#bar{position:sticky;bottom:0;z-index:25;text-align:center;padding:8px;background:#100b1df2}
+#toast{position:fixed;left:16px;right:16px;bottom:70px;z-index:45;text-align:center;pointer-events:none}
+#toast:not(:empty){background:#100b1d;border:1px solid var(--p);border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+<div id="intro"><h1>GOPU HACKS</h1></div>
+<canvas id="fx"></canvas>
+<nav><a class="logo" id="logo" href="#home"></a><a href="#browse" aria-label="Search apps">🔍</a><button id="burger" class="alt" aria-label="Menu" onclick="$('#menu').classList.toggle('open')">☰</button><div id="menu"></div></nav>
+<main id="view"></main>
+<footer id="foot"></footer>
+<div id="bar" hidden><button onclick="publish()">Publish changes</button></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script id="db" type="application/json">{"s":{"title":"GOPU HACKS","logo":"GOPU HACKS","tagline":"Apps, Scripts & Hacks","heroTitle":"Welcome to GOPU HACKS","heroText":"Discover apps, scripts, coding tools and gaming utilities developed and shared by GOPU HACKS.","about":"GOPU HACKS is where I share the apps and scripts I build.","mission":"Useful tools, shared in one place.","skills":"App development, scripting and coding tools.","contact":"Questions or feedback? Reach me on Discord.","discord":"","footer":"GOPU HACKS","disclaimer":"Download and use at your own risk.","accent":"#8b5cf6","snow":true,"intro":true,"hide":[]},"cats":[{"id":"android","name":"Android Apps","icon":"📱","desc":"Apps for Android phones","color":"#8b5cf6","page":"none"},{"id":"ios","name":"iOS Apps","icon":"🍎","desc":"Apps for iPhone","color":"#a855f7","page":"none"},{"id":"gaming","name":"Gaming Tools","icon":"🎮","desc":"Helpers for gamers","color":"#22d3ee","page":"tools"},{"id":"mods","name":"Game Mods & Hacks","icon":"🕹️","desc":"Mods and tweaks","color":"#a855f7","page":"mods"},{"id":"lua","name":"Lua Scripts","icon":"📜","desc":"Downloadable scripts","color":"#8b5cf6","page":"tools"},{"id":"code","name":"Coding Tools","icon":"💻","desc":"Tools for developers","color":"#22d3ee","page":"tools"},{"id":"utility","name":"Utility Apps","icon":"🧰","desc":"Everyday utilities","color":"#8b5cf6","page":"tools"}],"apps":[],"ups":[{"id":"u1","title":"GOPU HACKS is live","text":"The new site is up.","date":"2026-12-31","isNew":true}]}</script>
+
+<script>
+const REPO='gopuhacks/gopuhacks.github.io';
+const $=q=>document.querySelector(q);
+let db=JSON.parse($('#db').textContent),tok='',dirty=false,F={},pick='';
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PAGES={home:'Home',android:'Android Apps',ios:'iOS Apps',tools:'Scripts & Tools',mods:'Game Mods & Hacks',updates:'Updates / Changelog',about:'About Me',contact:'Contact'};
+const BADGES=['NEW','UPDATED','POPULAR','BETA','VERIFIED'];
+const good=u=>/^(https:\/\/|files\/)/i.test(u||'');
+const lines=v=>(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const uid=()=>Date.now().toString(36);
+let timer;const toast=m=>{clearTimeout(timer);$('#toast').textContent=m;timer=setTimeout(()=>$('#toast').textContent='',5000)};
+
+/* public pages */
+const live=()=>db.apps.filter(a=>a.published);
+const icon=a=>`<span class="ico">${e((a.name||'?')[0])}${good(a.icon)?`<img src="${e(a.icon)}" alt="" onerror="this.remove()">`:''}</span>`;
+const tags=a=>a.badges.map(b=>`<span class="tag">${e(b)}</span>`).join('');
+const card=a=>`<article class="card">${icon(a)}<h3>${e(a.name)}</h3>${tags(a)}<p class="muted">${e(a.short)}</p><p class="muted">${e(a.platform)}, version ${e(a.version)} ${e(a.size)}</p><a class="btn" href="#app-${e(a.id)}">View details</a> <button class="alt" onclick="ask('${e(a.id)}')">Download</button></article>`;
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const none='<p class="muted">New releases are coming soon.</p>';
+const newest=()=>live().sort((a,b)=>b.released.localeCompare(a.released));
+const updates=n=>[...db.ups].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n).map(u=>`<div class="card">${u.isNew?'<span class="tag">NEW</span>':''}<h3>${e(u.title)}</h3><p class="muted">${e(u.date)}</p><p class="pre">${e(u.text)}</p></div>`).join('')||'<p class="muted">No updates yet.</p>';
+const discord=()=>good(db.s.discord)?`<a class="btn" href="${e(db.s.discord)}" target="_blank" rel="noopener">Join on Discord</a>`:'<p class="muted">Discord invite coming soon.</p>';
+const featured=()=>{const f=live().filter(a=>a.featured);return f.length?`<div class="row">${f.map(card).join('')}</div>`:none};
+
+function home(){const s=db.s;return `<section class="hero"><h1>${e(s.heroTitle)}</h1><h3>${e(s.tagline)}</h3><p class="muted">${e(s.heroText)}</p><a class="btn" href="#browse">Explore apps</a> <a class="btn" href="#updates">Latest updates</a></section>`
++sec('Featured releases',featured())
++sec('Categories',`<div class="grid">${db.cats.filter(c=>!c.hidden).map(c=>`<a class="card" href="#browse" onclick="pick='${e(c.id)}'" style="border-color:${e(c.color)}"><h3>${e(c.icon)} ${e(c.name)}</h3><p class="muted">${e(c.desc)}</p></a>`).join('')}</div>`)
++sec('Latest releases',`<div class="grid">${newest().slice(0,6).map(card).join('')}</div>${live().length?'':none}`)
++sec('Latest updates',`<div class="grid">${updates(3)}</div>`)
++sec('About GOPU',`<p class="pre">${e(s.about)}</p><a href="#about">More about me</a>`)}
+
+function list(p){F={p,cat:pick,sort:'new'};pick='';
+const sel=(k,o)=>`<select aria-label="${k}" onchange="F.${k}=this.value;showResults()">${o.map(([v,n])=>`<option value="${e(v)}" ${F[k]===v?'selected':''}>${e(n)}</option>`).join('')}</select>`;
+return `<h2>${PAGES[p]||'All apps'}</h2><div class="grid"><input placeholder="Search name, description or version" oninput="F.q=this.value;showResults()">${sel('cat',[['','All categories'],...db.cats.filter(c=>!c.hidden).map(c=>[c.id,c.name])])}${sel('plat',[['','All platforms'],['Android','Android'],['iOS','iOS'],['Any','Any']])}${sel('badge',[['','All badges'],...BADGES.map(b=>[b,b])])}${sel('sort',[['new','Newest first'],['old','Oldest first'],['az','A to Z']])}<button class="alt" onclick="route()">Clear filters</button></div><div class="grid" id="res"></div>`}
+
+function showResults(){const q=(F.q||'').toLowerCase(),p=F.p;
+const r=newest().filter(a=>(p!=='android'||a.platform.includes('Android'))&&(p!=='ios'||a.platform.includes('iOS'))&&((p!=='tools'&&p!=='mods')||db.cats.some(c=>c.page===p&&!c.hidden&&a.cats.includes(c.id)))&&(!F.cat||a.cats.includes(F.cat))&&(!F.plat||a.platform.includes(F.plat))&&(!F.badge||a.badges.includes(F.badge))&&[a.name,a.short,a.desc,a.version].join(' ').toLowerCase().includes(q));
+if(F.sort==='old')r.reverse();if(F.sort==='az')r.sort((a,b)=>a.name.localeCompare(b.name));
+$('#res').innerHTML=r.map(card).join('')||'<p class="muted">Nothing here yet. Clear the filters or check back soon.</p>'}
+
+function detail(id){const a=db.apps.find(a=>a.id===id&&(a.published||tok));if(!a)return '<h2>That app isn’t available.</h2><a href="#browse">See all apps</a>';
+const shots=lines(a.shots).map(l=>{const[u,c='']=l.split('|').map(x=>x.trim());return good(u)?`<figure><img src="${e(u)}" alt="${e(c)}" onerror="this.parentNode.remove()"><figcaption class="muted">${e(c)}</figcaption></figure>`:''}).join('');
+return `${icon(a)}<h2>${e(a.name)}</h2>${tags(a)}<p class="pre">${e(a.desc||a.short)}</p><div class="row">${shots}</div><h3>Features</h3><ul>${lines(a.features).map(f=>`<li>${e(f)}</li>`).join('')}</ul><h3>Details</h3><p class="pre">${e([['Platform',a.platform],['Requirements',a.compat],['Version',a.version],['File size',a.size],['Released',a.released],['Last updated',a.updated]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n'))}</p><h3>Changelog</h3><p class="pre">${e(a.changelog)}</p><button onclick="ask('${e(a.id)}')">Download</button>`}
+
+function ask(id){const a=db.apps.find(a=>a.id===id),d=$('#dlg');
+d.innerHTML=`${icon(a)}<h3>${e(a.name)}</h3><p>Version ${e(a.version)}, ${e(a.platform)}, ${e(a.size)}</p><p class="muted">${e(db.s.disclaimer)}</p>${good(a.url)?`<a class="btn" href="${e(a.url)}" ${a.url.startsWith('files/')?'download':'target="_blank" rel="noopener"'} onclick="$('#dlg').close()">Confirm download</a>`:'<p>The download link is coming soon.</p>'} <button class="alt" onclick="$('#dlg').close()">Cancel</button>`;d.showModal()}
+
+function route(){const h=location.hash.slice(1)||'home',s=db.s;
+document.documentElement.style.setProperty('--p',s.accent);document.title=s.title;$('#logo').textContent=s.logo;
+$('#menu').innerHTML=Object.entries(PAGES).filter(([k])=>!s.hide.includes(k)).map(([k,v])=>`<a href="#${k}" class="${k===h?'on':''}">${v}</a>`).join('');
+$('#menu').classList.remove('open');$('#dlg').close();
+$('#view').innerHTML=h.startsWith('app-')?detail(h.slice(4)):h==='admin'?admin():h==='home'?home():h==='updates'?`<h2>Updates and changelog</h2>${updates()}`:h==='about'?`<h2>About Me</h2><p class="pre">${e(s.about)}</p><h3>Mission</h3><p class="pre">${e(s.mission)}</p><h3>Skills and interests</h3><p class="pre">${e(s.skills)}</p><h3>Featured projects</h3>${featured()}${discord()}`:h==='contact'?`<h2>Contact</h2><div class="card"><h3>Discord community</h3><p class="pre">${e(s.contact)}</p>${discord()}</div>`:list(h);
+if($('#res'))showResults();
+$('#foot').innerHTML=`<p class="logo">${e(s.logo)}</p><p>${$('#menu').innerHTML}</p>${discord()}<p class="muted">© ${new Date().getFullYear()} ${e(s.footer)}. ${e(s.disclaimer)}</p><button class="alt" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button> <a href="#admin">Admin</a>`;
+scrollTo(0,0)}
+
+/* admin */
+const SCHEMA={
+apps:[['name','App name'],['icon','Icon link','file'],['short','Short description'],['desc','Full description','area'],['platform','Platform','select',['Android','iOS','Android, iOS','Any']],['cats','Categories','multi'],['version','Version'],['size','File size'],['released','Release date','date'],['updated','Last updated','date'],['url','Download link','file'],['shots','Screenshots, one per line: link | caption','shots'],['features','Features, one per line','area'],['changelog','Changelog','area'],['compat','Requirements'],['badges','Badges (tick VERIFIED only after checking the file)','multi',BADGES],['featured','Featured','check'],['published','Published (unticked = draft)','check']],
+cats:[['name','Name'],['desc','Description'],['icon','Icon (emoji)'],['color','Colour','color'],['page','Show its apps on page','select',['tools','mods','none']],['hidden','Hidden','check']],
+ups:[['title','Title'],['text','Description','area'],['date','Date','date'],['isNew','Show NEW badge','check']],
+s:[['title','Website title'],['logo','Logo text'],['tagline','Tagline'],['heroTitle','Hero heading'],['heroText','Hero description','area'],['about','About me','area'],['mission','Mission','area'],['skills','Skills','area'],['contact','Contact text','area'],['discord','Discord invite link (https://…)'],['footer','Footer text'],['disclaimer','Disclaimer','area'],['accent','Accent colour','color'],['snow','Snowfall and particles','check'],['intro','Intro animation','check'],['hide','Hide from navigation','multi',Object.keys(PAGES)]]};
+
+function field([k,l,t='text',o],v){
+if(t==='check')return `<label><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
+if(t==='multi')return `<p>${l}</p>`+(o?o.map(x=>[x,x]):db.cats.map(c=>[c.id,c.name])).map(([i,n])=>`<label><input type="checkbox" name="${k}" value="${e(i)}" ${(v||[]).includes(i)?'checked':''}>${e(n)}</label>`).join('');
+if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select></label>`;
+const box=t==='area'||t==='shots'?`<textarea name="${k}" rows="4">${e(v)}</textarea>`:`<input name="${k}" type="${t==='file'?'text':t}" value="${e(v)}">`;
+return `<label>${l}${box}</label>`+(t==='file'||t==='shots'?`<label>Or upload a file<input type="file" onchange="upload(this,'${k}',${t==='shots'})"></label>`:'')}
+
+function edit(kind,i){const today=new Date().toISOString().slice(0,10);
+const o=kind==='s'?db.s:i<0?{id:uid(),cats:[],badges:[],platform:'Android',released:today,date:today,color:'#8b5cf6',page:'tools'}:db[kind][i];
+$('#view').innerHTML=`<form id="f">${SCHEMA[kind].map(f=>field(f,o[f[0]]??'')).join('')}<button>Save</button> <button type="button" class="alt" onclick="route()">Cancel</button></form>`;scrollTo(0,0);
+$('#f').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.target);
+for(const[k,,t]of SCHEMA[kind])o[k]=t==='check'?d.has(k):t==='multi'?d.getAll(k):d.get(k);
+if(i<0)db[kind].push(o);changed();toast('Saved. Look around, then publish.')}}
+function changed(){dirty=true;$('#bar').hidden=false;route()}
+function move(k,i,d){const a=db[k],j=i+d;if(a[j]){[a[i],a[j]]=[a[j],a[i]];changed()}}
+function dup(k,i){db[k].push({...structuredClone(db[k][i]),id:uid()});changed()}
+function del(k,i){const x=db[k][i];if(!confirm('Delete '+(x.name||x.title)+'?'))return;
+if(k==='cats'){const t=prompt('Move its apps to which category? Type a name, or leave empty.');if(t===null)return;
+const to=db.cats.find(c=>c!==x&&c.name.toLowerCase()===t.trim().toLowerCase());if(t.trim()&&!to)return toast('No category has that name. Nothing was deleted.');
+db.apps.forEach(a=>{if(a.cats.includes(x.id)){a.cats=a.cats.filter(c=>c!==x.id);if(to&&!a.cats.includes(to.id))a.cats.push(to.id)}})}
+db[k].splice(i,1);changed()}
+
+function admin(){
+if(!tok){const old=localStorage.getItem('gopu');return `<h2>Admin</h2><form onsubmit="login(event)">${old?'':'<label>GitHub token (only the first time on this device)<input name="t" type="password" required></label>'}<label>${old?'Password':'Choose a password (8+ characters)'}<input name="p" type="password" required minlength="8"></label><button>Unlock</button>${old?` <button type="button" class="alt" onclick="localStorage.removeItem('gopu');route()">Reset with a new token</button>`:''}</form>`}
+const rows=(k,t)=>sec(t,`<button onclick="edit('${k}',-1)">Add new</button>`+db[k].map((x,i)=>`<div class="card"><b>${e(x.name||x.title)}</b> ${k==='apps'&&!x.published?'<span class="tag">Draft</span>':''}<br><button onclick="edit('${k}',${i})">Edit</button>${k==='apps'?`<a class="btn" href="#app-${e(x.id)}">Preview</a>`:''}<button class="alt" onclick="move('${k}',${i},-1)">Up</button><button class="alt" onclick="move('${k}',${i},1)">Down</button><button class="alt" onclick="dup('${k}',${i})">Duplicate</button><button class="alt" onclick="del('${k}',${i})">Delete</button></div>`).join(''));
+const n=live().length;
+return `<h2>Dashboard</h2><p>Apps: ${db.apps.length} (${n} published, ${db.apps.length-n} drafts, ${db.apps.filter(a=>a.featured).length} featured)<br>Categories: ${db.cats.length}</p><button onclick="edit('s')">Website settings</button><button class="alt" onclick="backup()">Export backup</button><button class="alt" onclick="tok='';route()">Lock</button><label>Import backup<input type="file" accept=".json" onchange="restore(this)"></label><input placeholder="Search dashboard" oninput="document.querySelectorAll('#view .card').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(this.value.toLowerCase()))">${rows('apps','Apps')}${rows('cats','Categories')}${rows('ups','Updates')}`}
+
+/* GitHub: login, publish, upload */
+const enc=new TextEncoder();
+async function gh(path,opt={}){const r=await fetch('https://api.github.com/repos/'+REPO+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});const j=await r.json();if(!r.ok)throw Error(j.message);return j}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const put=(path,bytes,sha)=>gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Update '+path,content:b64(bytes),sha})});
+const RE=/(<script id="db" type="application\/json">)([\s\S]*?)(<\/script>)/;
+async function pull(){const f=await gh('/contents/index.html');const html=new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));return{sha:f.sha,html,data:JSON.parse(html.match(RE)[2])}}
+async function key(pw,salt){const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function login(ev){ev.preventDefault();const d=new FormData(ev.target),pw=d.get('p');
+try{const old=JSON.parse(localStorage.getItem('gopu'));
+if(old){const[salt,iv,ct]=old.map(a=>new Uint8Array(a));tok=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await key(pw,salt),ct))}else tok=d.get('t').trim();
+if(!(await gh('')).permissions?.push)throw Error('this token can’t edit the site');
+const latest=(await pull()).data;if(!dirty)db=latest;
+if(!old){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,salt),enc.encode(tok)));localStorage.setItem('gopu',JSON.stringify([[...salt],[...iv],[...ct]]))}
+route()}catch(x){tok='';toast('Couldn’t unlock: '+(x.name==='OperationError'?'wrong password':x.message))}}
+async function publish(){if(!tok){location.hash='admin';return toast('Unlock first, then publish.')}
+try{toast('Publishing…');const f=await pull();await put('index.html',enc.encode(f.html.replace(RE,(m,a,b,c)=>a+JSON.stringify(db).replace(/</g,'\\u003c')+c)),f.sha);dirty=false;$('#bar').hidden=true;toast('Published. It goes live in a minute or two.')}catch(x){toast('Publish failed: '+x.message)}}
+async function upload(input,k,add){const file=input.files[0],box=input.form.elements[k];if(!file)return;
+try{toast('Uploading…');const path='files/'+uid()+'-'+file.name.replace(/[^\w.-]/g,'_');await put(path,new Uint8Array(await file.arrayBuffer()));box.value=add&&box.value?box.value+'\n'+path:path;toast('Uploaded. Now tap Save.')}catch(x){toast('Upload failed: '+x.message)}}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='gopu-backup.json';a.click()}
+async function restore(input){try{const d=JSON.parse(await input.files[0].text());if(!d.s||!Array.isArray(d.s.hide)||![d.apps,d.cats,d.ups].every(Array.isArray))throw 0;if(confirm('Replace all content with this backup?')){db=d;changed()}}catch{toast('That isn’t a valid backup file.')}}
+onbeforeunload=ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}};
+
+/* intro, snow, particles */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,intro=$('#intro');
+const end=()=>{intro.style.opacity=0;setTimeout(()=>intro.remove(),600)};
+let seen;try{seen=sessionStorage.getItem('seen');sessionStorage.setItem('seen',1)}catch{}
+if(!db.s.intro||still||seen)intro.remove();else{intro.onclick=end;setTimeout(end,3200)}
+const cv=$('#fx'),g=cv.getContext('2d');
+const dots=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.5,v:Math.random()*.001+.0004}));
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight};size();onresize=size;
+(function draw(t){g.clearRect(0,0,cv.width,cv.height);
+if(db.s.snow&&!still)dots.forEach((d,i)=>{const snow=i<55;d.y=(d.y+(snow?d.v:-d.v/2)+1)%1;g.fillStyle=snow?'#ffffff77':'#a855f799';g.beginPath();g.arc(d.x*cv.width+Math.sin(t/1500+i)*12,d.y*cv.height,d.r,0,7);g.fill()});
+requestAnimationFrame(draw)})(0);
+
+onhashchange=route;route();
+</script>
+</body>
+</html>
